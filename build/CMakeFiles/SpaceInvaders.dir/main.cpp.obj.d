@@ -15,10 +15,10 @@ CMakeFiles/SpaceInvaders.dir/main.cpp.obj: \
  C:/msys64/mingw64/include/_mingw_off_t.h \
  C:/msys64/mingw64/include/swprintf.inl \
  C:/msys64/mingw64/include/sec_api/stdio_s.h \
- C:/msys64/mingw64/include/GL/glew.h C:/msys64/mingw64/include/inttypes.h \
- C:/msys64/mingw64/include/crtdefs.h \
+ C:/msys64/mingw64/include/c++/15.2.0/cstdint \
  C:/msys64/mingw64/lib/gcc/x86_64-w64-mingw32/15.2.0/include/stdint.h \
- C:/msys64/mingw64/include/stdint.h \
+ C:/msys64/mingw64/include/stdint.h C:/msys64/mingw64/include/crtdefs.h \
  C:/msys64/mingw64/lib/gcc/x86_64-w64-mingw32/15.2.0/include/stddef.h \
- C:/msys64/mingw64/include/stddef.h C:/msys64/mingw64/include/GL/glu.h \
+ C:/msys64/mingw64/include/stddef.h C:/msys64/mingw64/include/GL/glew.h \
+ C:/msys64/mingw64/include/inttypes.h C:/msys64/mingw64/include/GL/glu.h \
  C:/msys64/mingw64/include/GL/gl.h C:/msys64/mingw64/include/GLFW/glfw3.h
