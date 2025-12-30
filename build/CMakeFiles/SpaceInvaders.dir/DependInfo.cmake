@@ -8,7 +8,7 @@ set(CMAKE_DEPENDS_LANGUAGES
 
 # The set of dependency files which are needed:
 set(CMAKE_DEPENDS_DEPENDENCY_FILES
-  "F:/Elite/OSSU/OSSU Personal/Programming/C++/Projects/SpaceInvaders/main.cpp" "CMakeFiles/SpaceInvaders.dir/main.cpp.obj" "gcc" "CMakeFiles/SpaceInvaders.dir/main.cpp.obj.d"
+  "F:/Elite/OSSU/Projects/SpaceInvadersFromScratch/SpaceInvaders/main.cpp" "CMakeFiles/SpaceInvaders.dir/main.cpp.obj" "gcc" "CMakeFiles/SpaceInvaders.dir/main.cpp.obj.d"
   )
 
 # Targets to which this target links which contain Fortran sources.

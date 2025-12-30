@@ -1,7 +1,7 @@
 {
 	"InstallScripts" : 
 	[
-		"F:/Elite/OSSU/OSSU Personal/Programming/C++/Projects/SpaceInvaders/build/cmake_install.cmake"
+		"F:/Elite/OSSU/Projects/SpaceInvadersFromScratch/SpaceInvaders/build/cmake_install.cmake"
 	],
 	"Parallel" : false
 }

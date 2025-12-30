@@ -53,10 +53,10 @@ RM = C:/msys64/mingw64/bin/cmake.exe -E rm -f
 EQUALS = =
 
 # The top-level source directory on which CMake was run.
-CMAKE_SOURCE_DIR = "F:/Elite/OSSU/OSSU Personal/Programming/C++/Projects/SpaceInvaders"
+CMAKE_SOURCE_DIR = F:/Elite/OSSU/Projects/SpaceInvadersFromScratch/SpaceInvaders
 
 # The top-level build directory on which CMake was run.
-CMAKE_BINARY_DIR = "F:/Elite/OSSU/OSSU Personal/Programming/C++/Projects/SpaceInvaders/build"
+CMAKE_BINARY_DIR = F:/Elite/OSSU/Projects/SpaceInvadersFromScratch/SpaceInvaders/build
 
 # Include any dependencies generated for this target.
 include CMakeFiles/SpaceInvaders.dir/depend.make
@@ -73,18 +73,18 @@ CMakeFiles/SpaceInvaders.dir/codegen:
 .PHONY : CMakeFiles/SpaceInvaders.dir/codegen
 
 CMakeFiles/SpaceInvaders.dir/main.cpp.obj: CMakeFiles/SpaceInvaders.dir/flags.make
-CMakeFiles/SpaceInvaders.dir/main.cpp.obj: F:/Elite/OSSU/OSSU\ Personal/Programming/C++/Projects/SpaceInvaders/main.cpp
+CMakeFiles/SpaceInvaders.dir/main.cpp.obj: F:/Elite/OSSU/Projects/SpaceInvadersFromScratch/SpaceInvaders/main.cpp
 CMakeFiles/SpaceInvaders.dir/main.cpp.obj: CMakeFiles/SpaceInvaders.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir="F:/Elite/OSSU/OSSU Personal/Programming/C++/Projects/SpaceInvaders/build/CMakeFiles" --progress-num=$(CMAKE_PROGRESS_1) "Building CXX object CMakeFiles/SpaceInvaders.dir/main.cpp.obj"
-	C:/msys64/mingw64/bin/c++.exe $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/SpaceInvaders.dir/main.cpp.obj -MF CMakeFiles/SpaceInvaders.dir/main.cpp.obj.d -o CMakeFiles/SpaceInvaders.dir/main.cpp.obj -c "F:/Elite/OSSU/OSSU Personal/Programming/C++/Projects/SpaceInvaders/main.cpp"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=F:/Elite/OSSU/Projects/SpaceInvadersFromScratch/SpaceInvaders/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_1) "Building CXX object CMakeFiles/SpaceInvaders.dir/main.cpp.obj"
+	C:/msys64/mingw64/bin/c++.exe $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/SpaceInvaders.dir/main.cpp.obj -MF CMakeFiles/SpaceInvaders.dir/main.cpp.obj.d -o CMakeFiles/SpaceInvaders.dir/main.cpp.obj -c F:/Elite/OSSU/Projects/SpaceInvadersFromScratch/SpaceInvaders/main.cpp
 
 CMakeFiles/SpaceInvaders.dir/main.cpp.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing CXX source to CMakeFiles/SpaceInvaders.dir/main.cpp.i"
-	C:/msys64/mingw64/bin/c++.exe $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E "F:/Elite/OSSU/OSSU Personal/Programming/C++/Projects/SpaceInvaders/main.cpp" > CMakeFiles/SpaceInvaders.dir/main.cpp.i
+	C:/msys64/mingw64/bin/c++.exe $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E F:/Elite/OSSU/Projects/SpaceInvadersFromScratch/SpaceInvaders/main.cpp > CMakeFiles/SpaceInvaders.dir/main.cpp.i
 
 CMakeFiles/SpaceInvaders.dir/main.cpp.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/SpaceInvaders.dir/main.cpp.s"
-	C:/msys64/mingw64/bin/c++.exe $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S "F:/Elite/OSSU/OSSU Personal/Programming/C++/Projects/SpaceInvaders/main.cpp" -o CMakeFiles/SpaceInvaders.dir/main.cpp.s
+	C:/msys64/mingw64/bin/c++.exe $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S F:/Elite/OSSU/Projects/SpaceInvadersFromScratch/SpaceInvaders/main.cpp -o CMakeFiles/SpaceInvaders.dir/main.cpp.s
 
 # Object files for target SpaceInvaders
 SpaceInvaders_OBJECTS = \
@@ -99,7 +99,7 @@ SpaceInvaders.exe: C:/msys64/mingw64/lib/libglew32.dll.a
 SpaceInvaders.exe: C:/msys64/mingw64/lib/libglfw3.dll.a
 SpaceInvaders.exe: CMakeFiles/SpaceInvaders.dir/linkLibs.rsp
 SpaceInvaders.exe: CMakeFiles/SpaceInvaders.dir/objects1.rsp
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --bold --progress-dir="F:/Elite/OSSU/OSSU Personal/Programming/C++/Projects/SpaceInvaders/build/CMakeFiles" --progress-num=$(CMAKE_PROGRESS_2) "Linking CXX executable SpaceInvaders.exe"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --bold --progress-dir=F:/Elite/OSSU/Projects/SpaceInvadersFromScratch/SpaceInvaders/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_2) "Linking CXX executable SpaceInvaders.exe"
 	C:/msys64/mingw64/bin/cmake.exe -E rm -f CMakeFiles/SpaceInvaders.dir/objects.a
 	C:/msys64/mingw64/bin/ar.exe qc CMakeFiles/SpaceInvaders.dir/objects.a @CMakeFiles/SpaceInvaders.dir/objects1.rsp
 	C:/msys64/mingw64/bin/c++.exe -Wl,--whole-archive CMakeFiles/SpaceInvaders.dir/objects.a -Wl,--no-whole-archive -o SpaceInvaders.exe -Wl,--out-implib,libSpaceInvaders.dll.a -Wl,--major-image-version,0,--minor-image-version,0 @CMakeFiles/SpaceInvaders.dir/linkLibs.rsp
@@ -113,6 +113,6 @@ CMakeFiles/SpaceInvaders.dir/clean:
 .PHONY : CMakeFiles/SpaceInvaders.dir/clean
 
 CMakeFiles/SpaceInvaders.dir/depend:
-	$(CMAKE_COMMAND) -E cmake_depends "Unix Makefiles" "F:/Elite/OSSU/OSSU Personal/Programming/C++/Projects/SpaceInvaders" "F:/Elite/OSSU/OSSU Personal/Programming/C++/Projects/SpaceInvaders" "F:/Elite/OSSU/OSSU Personal/Programming/C++/Projects/SpaceInvaders/build" "F:/Elite/OSSU/OSSU Personal/Programming/C++/Projects/SpaceInvaders/build" "F:/Elite/OSSU/OSSU Personal/Programming/C++/Projects/SpaceInvaders/build/CMakeFiles/SpaceInvaders.dir/DependInfo.cmake" "--color=$(COLOR)" SpaceInvaders
+	$(CMAKE_COMMAND) -E cmake_depends "Unix Makefiles" F:/Elite/OSSU/Projects/SpaceInvadersFromScratch/SpaceInvaders F:/Elite/OSSU/Projects/SpaceInvadersFromScratch/SpaceInvaders F:/Elite/OSSU/Projects/SpaceInvadersFromScratch/SpaceInvaders/build F:/Elite/OSSU/Projects/SpaceInvadersFromScratch/SpaceInvaders/build F:/Elite/OSSU/Projects/SpaceInvadersFromScratch/SpaceInvaders/build/CMakeFiles/SpaceInvaders.dir/DependInfo.cmake "--color=$(COLOR)" SpaceInvaders
 .PHONY : CMakeFiles/SpaceInvaders.dir/depend
 

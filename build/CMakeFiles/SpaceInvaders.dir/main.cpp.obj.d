@@ -1,5 +1,5 @@
 CMakeFiles/SpaceInvaders.dir/main.cpp.obj: \
- F:/Elite/OSSU/OSSU\ Personal/Programming/C++/Projects/SpaceInvaders/main.cpp \
+ F:/Elite/OSSU/Projects/SpaceInvadersFromScratch/SpaceInvaders/main.cpp \
  C:/msys64/mingw64/include/c++/15.2.0/cstdio \
  C:/msys64/mingw64/include/c++/15.2.0/x86_64-w64-mingw32/bits/c++config.h \
  C:/msys64/mingw64/include/c++/15.2.0/x86_64-w64-mingw32/bits/os_defines.h \

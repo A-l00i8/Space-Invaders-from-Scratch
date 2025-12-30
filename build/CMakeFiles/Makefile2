@@ -54,10 +54,10 @@ RM = C:/msys64/mingw64/bin/cmake.exe -E rm -f
 EQUALS = =
 
 # The top-level source directory on which CMake was run.
-CMAKE_SOURCE_DIR = "F:/Elite/OSSU/OSSU Personal/Programming/C++/Projects/SpaceInvaders"
+CMAKE_SOURCE_DIR = F:/Elite/OSSU/Projects/SpaceInvadersFromScratch/SpaceInvaders
 
 # The top-level build directory on which CMake was run.
-CMAKE_BINARY_DIR = "F:/Elite/OSSU/OSSU Personal/Programming/C++/Projects/SpaceInvaders/build"
+CMAKE_BINARY_DIR = F:/Elite/OSSU/Projects/SpaceInvadersFromScratch/SpaceInvaders/build
 
 #=============================================================================
 # Directory level rules for the build root directory
@@ -85,14 +85,14 @@ clean: CMakeFiles/SpaceInvaders.dir/clean
 CMakeFiles/SpaceInvaders.dir/all:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/SpaceInvaders.dir/build.make CMakeFiles/SpaceInvaders.dir/depend
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/SpaceInvaders.dir/build.make CMakeFiles/SpaceInvaders.dir/build
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --progress-dir="F:/Elite/OSSU/OSSU Personal/Programming/C++/Projects/SpaceInvaders/build/CMakeFiles" --progress-num=1,2 "Built target SpaceInvaders"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --progress-dir=F:/Elite/OSSU/Projects/SpaceInvadersFromScratch/SpaceInvaders/build/CMakeFiles --progress-num=1,2 "Built target SpaceInvaders"
 .PHONY : CMakeFiles/SpaceInvaders.dir/all
 
 # Build rule for subdir invocation for target.
 CMakeFiles/SpaceInvaders.dir/rule: cmake_check_build_system
-	$(CMAKE_COMMAND) -E cmake_progress_start "F:/Elite/OSSU/OSSU Personal/Programming/C++/Projects/SpaceInvaders/build/CMakeFiles" 2
+	$(CMAKE_COMMAND) -E cmake_progress_start F:/Elite/OSSU/Projects/SpaceInvadersFromScratch/SpaceInvaders/build/CMakeFiles 2
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 CMakeFiles/SpaceInvaders.dir/all
-	$(CMAKE_COMMAND) -E cmake_progress_start "F:/Elite/OSSU/OSSU Personal/Programming/C++/Projects/SpaceInvaders/build/CMakeFiles" 0
+	$(CMAKE_COMMAND) -E cmake_progress_start F:/Elite/OSSU/Projects/SpaceInvadersFromScratch/SpaceInvaders/build/CMakeFiles 0
 .PHONY : CMakeFiles/SpaceInvaders.dir/rule
 
 # Convenience name for target.
@@ -102,7 +102,7 @@ SpaceInvaders: CMakeFiles/SpaceInvaders.dir/rule
 # codegen rule for target.
 CMakeFiles/SpaceInvaders.dir/codegen:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/SpaceInvaders.dir/build.make CMakeFiles/SpaceInvaders.dir/codegen
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --progress-dir="F:/Elite/OSSU/OSSU Personal/Programming/C++/Projects/SpaceInvaders/build/CMakeFiles" --progress-num=1,2 "Finished codegen for target SpaceInvaders"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --progress-dir=F:/Elite/OSSU/Projects/SpaceInvadersFromScratch/SpaceInvaders/build/CMakeFiles --progress-num=1,2 "Finished codegen for target SpaceInvaders"
 .PHONY : CMakeFiles/SpaceInvaders.dir/codegen
 
 # clean rule for target.
