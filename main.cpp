@@ -10,12 +10,48 @@ struct Buffer
     uint32_t* data;
 };
 
+struct Sprite
+{
+    size_t width, height;
+    uint8_t* data;
+};
+
+struct Alien
+{
+    size_t x, y;
+    uint8_t type;
+};
+
+struct Player 
+{
+    size_t x, y;
+    size_t life;
+};
+
+struct Game 
+{
+    size_t width, height;
+    size_t numAliens;
+    Alien* aliens;
+    Player player;
+};
+
+struct SpriteAnimation 
+{
+    bool loop;
+    size_t numFrames;
+    size_t frameDuration;
+    size_t time;
+    Sprite** frames;
+};
+
 
 void errorCallback(int error, const char* description);
 uint32_t rgbToUint32(uint8_t r, uint8_t g, uint8_t b);
 void bufferClear(Buffer* buffer, uint32_t color);
 void validateShader(GLuint shader, const char* file = 0);
 bool validateProgram(GLuint program);
+void bufferDrawSprite(Buffer* buffer, const Sprite& sprite, size_t x, size_t y, uint32_t color);
 
 
 int main() 
@@ -142,10 +178,16 @@ int main()
         return -1;
     }
 
+    glUseProgram(shaderProgram);
+
     GLuint bufferTexture;
     glGenTextures(1, &bufferTexture);
     glBindTexture(GL_TEXTURE_2D, bufferTexture);
-
+    glTexImage2D(
+        GL_TEXTURE_2D, 0, GL_RGB8,
+        buffer.width, buffer.height, 0,
+        GL_RGBA, GL_UNSIGNED_INT_8_8_8_8, buffer.data
+        );
     // specifications for how to render
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
@@ -159,20 +201,134 @@ int main()
     glBindVertexArray(fullscreenTriangleVAO);
     
 
+    // player sprite
+    Sprite playerSprite;
+    playerSprite.width = 11;
+    playerSprite.height = 7;
+    playerSprite.data = new uint8_t[11 * 7]
+    {
+        0,0,0,0,0,1,0,0,0,0,0, // .....@.....
+        0,0,0,0,1,1,1,0,0,0,0, // ....@@@....
+        0,0,0,0,1,1,1,0,0,0,0, // ....@@@....
+        0,1,1,1,1,1,1,1,1,1,0, // .@@@@@@@@@.
+        1,1,1,1,1,1,1,1,1,1,1, // @@@@@@@@@@@
+        1,1,1,1,1,1,1,1,1,1,1, // @@@@@@@@@@@
+        1,1,1,1,1,1,1,1,1,1,1, // @@@@@@@@@@@
+    };
+
+    // alien sprite
+    Sprite alienSprite0;
+    alienSprite0.width = 11;
+    alienSprite0.height = 8;
+    alienSprite0.data = new uint8_t[11 * 8]
+    {
+        0,0,1,0,0,0,0,0,1,0,0, // ..@.....@..
+        0,0,0,1,0,0,0,1,0,0,0, // ...@...@...
+        0,0,1,1,1,1,1,1,1,0,0, // ..@@@@@@@..
+        0,1,1,0,1,1,1,0,1,1,0, // .@@.@@@.@@.
+        1,1,1,1,1,1,1,1,1,1,1, // @@@@@@@@@@@
+        1,0,1,1,1,1,1,1,1,0,1, // @.@@@@@@@.@
+        1,0,1,0,0,0,0,0,1,0,1, // @.@.....@.@
+        0,0,0,1,1,0,1,1,0,0,0  // ...@@.@@...
+    };
+
+    Sprite alienSprite1;
+    alienSprite1.width = 11;
+    alienSprite1.height = 8;
+    alienSprite1.data = new uint8_t[11 * 8]
+    {
+        0,0,1,0,0,0,0,0,1,0,0, // ..@.....@..
+        1,0,0,1,0,0,0,1,0,0,1, // @..@...@..@
+        1,0,1,1,1,1,1,1,1,0,1, // @.@@@@@@@.@
+        1,1,1,0,1,1,1,0,1,1,1, // @@@.@@@.@@@
+        1,1,1,1,1,1,1,1,1,1,1, // @@@@@@@@@@@
+        0,1,1,1,1,1,1,1,1,1,0, // .@@@@@@@@@.
+        0,0,1,0,0,0,0,0,1,0,0, // ..@.....@..
+        0,1,0,0,0,0,0,0,0,1,0  // .@.......@.
+    };
+
+    // create the animation for the aliens;
+    SpriteAnimation* alienAnimation = new SpriteAnimation;
+
+    alienAnimation->loop = true;
+    alienAnimation->numFrames = 2;
+    alienAnimation->frameDuration = 10;
+    alienAnimation->time = 0;
+
+    alienAnimation->frames = new Sprite*[2];
+    alienAnimation->frames[0] = &alienSprite0;
+    alienAnimation->frames[1] = &alienSprite1;
+
+    // create and initialize the game struct
+    Game game;
+    game.width = buffer_width;
+    game.height = buffer_height;
+    game.numAliens = 55;
+    game.aliens = new Alien[game.numAliens];
+
+    game.player.x = 112 - 5;
+    game.player.y = 32;
+
+    game.player.life = 3;
+
+    // initialize the aliens' positions
+    for (size_t yi = 0; yi < 5; ++yi)
+    {
+        for (size_t xi = 0; xi < 11; ++xi)
+        {
+            game.aliens[yi * 11 + xi].x = 16 * xi + 20;
+            game.aliens[yi * 11 + xi].y = 17 * yi + 128;
+        }
+    }
     uint32_t clearColor = rgbToUint32(0, 128, 0);
+    int playerMoveDir = 1;
     while ( !glfwWindowShouldClose(window) )
     {
         bufferClear(&buffer, clearColor);
-        glTexImage2D(
-        GL_TEXTURE_2D, 0, GL_RGB8,
-        buffer.width, buffer.height, 0,
-        GL_RGBA, GL_UNSIGNED_INT_8_8_8_8, buffer.data
+        
+        // draw aliens and player
+        for (size_t ai = 0; ai < game.numAliens; ++ai) {
+            const Alien& alien = game.aliens[ai];
+            size_t currentFrame = alienAnimation->time / alienAnimation->frameDuration;
+            const Sprite& sprite = *alienAnimation->frames[currentFrame];
+            bufferDrawSprite(&buffer, sprite, alien.x, alien.y, rgbToUint32(128, 0, 0));
+        }
+        bufferDrawSprite(&buffer, playerSprite, game.player.x, game.player.y, rgbToUint32(128, 0, 0));
+
+        glTexSubImage2D(
+            GL_TEXTURE_2D, 0, 0, 0,
+            buffer.width, buffer.height,
+            GL_RGBA, GL_UNSIGNED_INT_8_8_8_8,
+            buffer.data
         );
-        glUseProgram(shaderProgram);
         
         glDrawArrays(GL_TRIANGLES, 0, 3);
+
+        ++alienAnimation->time;
+        if (alienAnimation->time == alienAnimation->numFrames * alienAnimation->frameDuration)
+        {
+            if (alienAnimation->loop) alienAnimation->time = 0;
+            else 
+            {
+                delete alienAnimation;
+                alienAnimation = nullptr;
+            }
+        }
+
+        if (game.player.x + playerSprite.width + playerMoveDir + 1 >= game.width - 1)
+        {
+            game.player.x = game.width - playerSprite.width - playerMoveDir - 1;
+            playerMoveDir *= -1;
+        }
+        else if (game.player.x + playerMoveDir <= 0)
+        {
+            game.player.x = 0;
+            playerMoveDir *= -1;
+        }
+        else game.player.x += playerMoveDir;
+
         glfwSwapBuffers(window);
-        
+        glfwSwapInterval(1);
         glfwPollEvents();
     }
 
@@ -229,4 +385,20 @@ bool validateProgram(GLuint program)
         return false;
     }
     return true;
+}
+
+void bufferDrawSprite(Buffer* buffer, const Sprite& sprite, size_t x, size_t y, uint32_t color) 
+{
+    for (size_t xi = 0; xi < sprite.width; ++xi) 
+    {
+        for (size_t yi = 0; yi < sprite.height; ++yi)
+        {
+            size_t sy = sprite.height - 1 + y - yi;
+            size_t sx = x + xi;
+            if ( sprite.data[yi * sprite.width + xi] && sx < buffer->width && sy < buffer->height )
+            {
+                buffer->data[sy * buffer->width + sx] = color;
+            }
+        }
+    }
 }
