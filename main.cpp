@@ -22,18 +22,35 @@ struct Alien
     uint8_t type;
 };
 
+enum AlienType: uint8_t
+{
+    ALIEN_DEAD   = 0,
+    ALIEN_TYPE_A = 1,
+    ALIEN_TYPE_B = 2,
+    ALIEN_TYPE_C = 3
+};
+
 struct Player 
 {
     size_t x, y;
     size_t life;
 };
 
+struct Bullet 
+{
+    size_t x, y;
+    int dir;
+};
+
+#define GAME_MAX_BULLETS 128
 struct Game 
 {
     size_t width, height;
     size_t numAliens;
+    size_t numBullets;
     Alien* aliens;
     Player player;
+    Bullet bullets[GAME_MAX_BULLETS];
 };
 
 struct SpriteAnimation 
@@ -46,20 +63,29 @@ struct SpriteAnimation
 };
 
 
+
+bool gameRunning = false;
+int moveDir = 0; 
+bool firePressed = false;
+
 void errorCallback(int error, const char* description);
 uint32_t rgbToUint32(uint8_t r, uint8_t g, uint8_t b);
 void bufferClear(Buffer* buffer, uint32_t color);
 void validateShader(GLuint shader, const char* file = 0);
 bool validateProgram(GLuint program);
 void bufferDrawSprite(Buffer* buffer, const Sprite& sprite, size_t x, size_t y, uint32_t color);
-
+void keyCallback(GLFWwindow* window, int key, int scancode, int action, int mods);
+bool spriteOverlapCheck(
+    const Sprite& sp_a, size_t x_a, size_t y_a,
+    const Sprite& sp_b, size_t x_b, size_t y_b
+);
 
 int main() 
 {
     const size_t buffer_width = 224;
     const size_t buffer_height = 256;
 
-    // hand-over the error function to GLFW
+    // hand-over the error callback function to GLFW
     glfwSetErrorCallback(errorCallback);
 
     // initialize the GLFW library and resources
@@ -68,7 +94,7 @@ int main()
         return -1;
     }
 
-    // setting for OpenGL version
+    // settings for OpenGL version
     glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);
     glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 3);
     glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 3);
@@ -83,6 +109,7 @@ int main()
     }
 
     glfwMakeContextCurrent(window); // subsequent OpenGL calls apply to window
+    glfwSetKeyCallback(window, keyCallback); // hand-over the key callback function
 
     // initialize GLEW
     GLenum err = glewInit();
@@ -100,6 +127,7 @@ int main()
 
     printf("Using OpenGL: %d.%d\n", glVersion[0], glVersion[1]);
 
+    
     glClearColor(1.0, 0.0, 0.0, 1.0);
 
     // create graphics buffer
@@ -110,6 +138,7 @@ int main()
 
     bufferClear(&buffer, 0);
 
+    // shaders source code to be compiled and sent to GPU
     const char* vertexShaderSource = 
         "\n"
         "#version 330\n"
@@ -194,8 +223,10 @@ int main()
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
 
+    // get the uniform variable named buffer and set to our current texture
     GLint location = glGetUniformLocation(shaderProgram, "buffer");
     glUniform1i(location, 0); 
+
 
     glDisable(GL_DEPTH_TEST);
     glBindVertexArray(fullscreenTriangleVAO);
@@ -216,11 +247,40 @@ int main()
         1,1,1,1,1,1,1,1,1,1,1, // @@@@@@@@@@@
     };
 
-    // alien sprite
-    Sprite alienSprite0;
-    alienSprite0.width = 11;
-    alienSprite0.height = 8;
-    alienSprite0.data = new uint8_t[11 * 8]
+    // alien sprites
+    Sprite alienSprites[6];
+
+    alienSprites[0].width = 8;
+    alienSprites[0].height = 8;
+    alienSprites[0].data = new uint8_t[64]
+    {
+        0,0,0,1,1,0,0,0, // ...@@...
+        0,0,1,1,1,1,0,0, // ..@@@@..
+        0,1,1,1,1,1,1,0, // .@@@@@@.
+        1,1,0,1,1,0,1,1, // @@.@@.@@
+        1,1,1,1,1,1,1,1, // @@@@@@@@
+        0,1,0,1,1,0,1,0, // .@.@@.@.
+        1,0,0,0,0,0,0,1, // @......@
+        0,1,0,0,0,0,1,0  // .@....@.
+    };
+
+    alienSprites[1].width = 8;
+    alienSprites[1].height = 8;
+    alienSprites[1].data = new uint8_t[64]
+    {
+        0,0,0,1,1,0,0,0, // ...@@...
+        0,0,1,1,1,1,0,0, // ..@@@@..
+        0,1,1,1,1,1,1,0, // .@@@@@@.
+        1,1,0,1,1,0,1,1, // @@.@@.@@
+        1,1,1,1,1,1,1,1, // @@@@@@@@
+        0,0,1,0,0,1,0,0, // ..@..@..
+        0,1,0,1,1,0,1,0, // .@.@@.@.
+        1,0,1,0,0,1,0,1  // @.@..@.@
+    };
+
+    alienSprites[2].width = 11;
+    alienSprites[2].height = 8;
+    alienSprites[2].data = new uint8_t[88]
     {
         0,0,1,0,0,0,0,0,1,0,0, // ..@.....@..
         0,0,0,1,0,0,0,1,0,0,0, // ...@...@...
@@ -232,10 +292,9 @@ int main()
         0,0,0,1,1,0,1,1,0,0,0  // ...@@.@@...
     };
 
-    Sprite alienSprite1;
-    alienSprite1.width = 11;
-    alienSprite1.height = 8;
-    alienSprite1.data = new uint8_t[11 * 8]
+    alienSprites[3].width = 11;
+    alienSprites[3].height = 8;
+    alienSprites[3].data = new uint8_t[88]
     {
         0,0,1,0,0,0,0,0,1,0,0, // ..@.....@..
         1,0,0,1,0,0,0,1,0,0,1, // @..@...@..@
@@ -247,53 +306,163 @@ int main()
         0,1,0,0,0,0,0,0,0,1,0  // .@.......@.
     };
 
+    alienSprites[4].width = 12;
+    alienSprites[4].height = 8;
+    alienSprites[4].data = new uint8_t[96]
+    {
+        0,0,0,0,1,1,1,1,0,0,0,0, // ....@@@@....
+        0,1,1,1,1,1,1,1,1,1,1,0, // .@@@@@@@@@@.
+        1,1,1,1,1,1,1,1,1,1,1,1, // @@@@@@@@@@@@
+        1,1,1,0,0,1,1,0,0,1,1,1, // @@@..@@..@@@
+        1,1,1,1,1,1,1,1,1,1,1,1, // @@@@@@@@@@@@
+        0,0,0,1,1,0,0,1,1,0,0,0, // ...@@..@@...
+        0,0,1,1,0,1,1,0,1,1,0,0, // ..@@.@@.@@..
+        1,1,0,0,0,0,0,0,0,0,1,1  // @@........@@
+    };
+
+
+    alienSprites[5].width = 12;
+    alienSprites[5].height = 8;
+    alienSprites[5].data = new uint8_t[96]
+    {
+        0,0,0,0,1,1,1,1,0,0,0,0, // ....@@@@....
+        0,1,1,1,1,1,1,1,1,1,1,0, // .@@@@@@@@@@.
+        1,1,1,1,1,1,1,1,1,1,1,1, // @@@@@@@@@@@@
+        1,1,1,0,0,1,1,0,0,1,1,1, // @@@..@@..@@@
+        1,1,1,1,1,1,1,1,1,1,1,1, // @@@@@@@@@@@@
+        0,0,1,1,1,0,0,1,1,1,0,0, // ..@@@..@@@..
+        0,1,1,0,0,1,1,0,0,1,1,0, // .@@..@@..@@.
+        0,0,1,1,0,0,0,0,1,1,0,0  // ..@@....@@..
+    };
+
+    Sprite alienDeathSprite;
+    alienDeathSprite.width = 13;
+    alienDeathSprite.height = 7;
+    alienDeathSprite.data = new uint8_t[91]
+    {
+        0,1,0,0,1,0,0,0,1,0,0,1,0, // .@..@...@..@.
+        0,0,1,0,0,1,0,1,0,0,1,0,0, // ..@..@.@..@..
+        0,0,0,1,0,0,0,0,0,1,0,0,0, // ...@.....@...
+        1,1,0,0,0,0,0,0,0,0,0,1,1, // @@.........@@
+        0,0,0,1,0,0,0,0,0,1,0,0,0, // ...@.....@...
+        0,0,1,0,0,1,0,1,0,0,1,0,0, // ..@..@.@..@..
+        0,1,0,0,1,0,0,0,1,0,0,1,0  // .@..@...@..@.
+    };
+
+    Sprite bulletSprite;
+    bulletSprite.width = 1;
+    bulletSprite.height = 3;
+    bulletSprite.data = new uint8_t[1 * 3]
+    {
+        1, // @
+        1, // @
+        1  // @
+    };
+
     // create the animation for the aliens;
-    SpriteAnimation* alienAnimation = new SpriteAnimation;
+    SpriteAnimation alienAnimation[3];
 
-    alienAnimation->loop = true;
-    alienAnimation->numFrames = 2;
-    alienAnimation->frameDuration = 10;
-    alienAnimation->time = 0;
+    // REPLACE YOUR ANIMATION SETUP LOOP WITH THIS
+for (size_t i = 0; i < 3; ++i) 
+    {
+        alienAnimation[i].loop = true;
+        alienAnimation[i].numFrames = 2;
+        alienAnimation[i].frameDuration = 10;
+        alienAnimation[i].time = 0;
 
-    alienAnimation->frames = new Sprite*[2];
-    alienAnimation->frames[0] = &alienSprite0;
-    alienAnimation->frames[1] = &alienSprite1;
+        alienAnimation[i].frames = new Sprite*[2];
+        alienAnimation[i].frames[0] = &alienSprites[2 * i];
+        alienAnimation[i].frames[1] = &alienSprites[2 * i + 1];
+    }
 
     // create and initialize the game struct
     Game game;
     game.width = buffer_width;
     game.height = buffer_height;
+
     game.numAliens = 55;
     game.aliens = new Alien[game.numAliens];
+
+    game.numBullets = 0;
 
     game.player.x = 112 - 5;
     game.player.y = 32;
 
     game.player.life = 3;
 
+
     // initialize the aliens' positions
-    for (size_t yi = 0; yi < 5; ++yi)
+    for(size_t yi = 0; yi < 5; ++yi)
     {
-        for (size_t xi = 0; xi < 11; ++xi)
+        for(size_t xi = 0; xi < 11; ++xi)
         {
-            game.aliens[yi * 11 + xi].x = 16 * xi + 20;
-            game.aliens[yi * 11 + xi].y = 17 * yi + 128;
+            Alien& alien = game.aliens[yi * 11 + xi];
+            alien.type = (5 - yi) / 2 + 1;
+
+            const Sprite& sprite = alienSprites[2 * (alien.type - 1)];
+
+            alien.x = 16 * xi + 20 + (alienDeathSprite.width - sprite.width)/2;
+            alien.y = 17 * yi + 128;
         }
     }
-    uint32_t clearColor = rgbToUint32(0, 128, 0);
-    int playerMoveDir = 1;
-    while ( !glfwWindowShouldClose(window) )
+
+    uint8_t* deathCounters = new uint8_t[game.numAliens];
+    for (size_t i = 0; i < game.numAliens; ++i)
+    {
+        deathCounters[i] = 10;
+    }
+
+    uint32_t clearColor = rgbToUint32(220, 220, 220);
+    
+    gameRunning = true;
+    int playerMoveDir = 0;
+
+    // ------------------ GAME LOOP ---------------------
+    while ( !glfwWindowShouldClose(window) && gameRunning)
     {
         bufferClear(&buffer, clearColor);
         
-        // draw aliens and player
+        // draw aliens
         for (size_t ai = 0; ai < game.numAliens; ++ai) {
+
+            if ( !deathCounters[ai] ) continue;
+
             const Alien& alien = game.aliens[ai];
-            size_t currentFrame = alienAnimation->time / alienAnimation->frameDuration;
-            const Sprite& sprite = *alienAnimation->frames[currentFrame];
-            bufferDrawSprite(&buffer, sprite, alien.x, alien.y, rgbToUint32(128, 0, 0));
+            if ( alien.type == ALIEN_DEAD )
+            {
+                bufferDrawSprite(&buffer, alienDeathSprite, alien.x, alien.y, rgbToUint32(200, 20, 20));
+            }
+            else 
+            {
+                const SpriteAnimation& animation = alienAnimation[alien.type - 1];
+                size_t currentFrame = alienAnimation->time / alienAnimation->frameDuration;
+                const Sprite& sprite = *animation.frames[currentFrame];
+                bufferDrawSprite(&buffer, sprite, alien.x, alien.y, rgbToUint32(0, 0, 0));
+            }
         }
-        bufferDrawSprite(&buffer, playerSprite, game.player.x, game.player.y, rgbToUint32(128, 0, 0));
+
+        // draw player
+        bufferDrawSprite(&buffer, playerSprite, game.player.x, game.player.y, rgbToUint32(200, 20, 20));
+
+        // draw bullets
+        for (size_t bi = 0; bi < game.numBullets; ++bi)
+        {
+            const Bullet& bullet = game.bullets[bi];
+            const Sprite& sprite = bulletSprite;
+            bufferDrawSprite(&buffer, sprite, bullet.x, bullet.y, rgbToUint32(200, 20, 20));
+        }
+
+        // update animations
+        for (size_t i = 0; i < 3; ++i)
+        {
+            ++alienAnimation[i].time;
+            if (alienAnimation[i].time == alienAnimation[i].numFrames * alienAnimation[i].frameDuration)
+            {
+                alienAnimation[i].time = 0;
+            }
+        }
+
+        
 
         glTexSubImage2D(
             GL_TEXTURE_2D, 0, 0, 0,
@@ -302,32 +471,86 @@ int main()
             buffer.data
         );
         
-        glDrawArrays(GL_TRIANGLES, 0, 3);
+        glDrawArrays(GL_TRIANGLE_STRIP, 0, 3);
+        
+        glfwSwapBuffers(window);
 
-        ++alienAnimation->time;
-        if (alienAnimation->time == alienAnimation->numFrames * alienAnimation->frameDuration)
+        // update death counters
+        for (size_t ai = 0; ai < game.numAliens; ++ai)
         {
-            if (alienAnimation->loop) alienAnimation->time = 0;
-            else 
+            const Alien& alien = game.aliens[ai];
+            if ( alien.type == ALIEN_DEAD && deathCounters[ai])
             {
-                delete alienAnimation;
-                alienAnimation = nullptr;
+                --deathCounters[ai];
             }
         }
 
-        if (game.player.x + playerSprite.width + playerMoveDir + 1 >= game.width - 1)
+        // update projectiles' positions
+        for (size_t bi = 0; bi < game.numBullets;)
         {
-            game.player.x = game.width - playerSprite.width - playerMoveDir - 1;
-            playerMoveDir *= -1;
-        }
-        else if (game.player.x + playerMoveDir <= 0)
-        {
-            game.player.x = 0;
-            playerMoveDir *= -1;
-        }
-        else game.player.x += playerMoveDir;
+            game.bullets[bi].y += game.bullets[bi].dir;
+            if (game.bullets[bi].y >= game.height ||
+                game.bullets[bi].y < bulletSprite.height)
+                {
+                    // common technique to get O(1)
+                    game.bullets[bi] = game.bullets[game.numBullets - 1]; // copy the data of last alive bullet into dead bullet
+                    --game.numBullets; // the last bullet is considered "transferred" to the dead bullet
+                    continue;
+                }
 
-        glfwSwapBuffers(window);
+                // check hit
+                for (size_t ai = 0; ai < game.numAliens; ++ai)
+        {
+            const Alien& alien = game.aliens[ai];
+            if ( alien.type == ALIEN_DEAD) continue;
+
+            const SpriteAnimation& animation = alienAnimation[alien.type - 1];
+            size_t currentFrame = animation.time / animation.frameDuration;
+            const Sprite& alienSprite = *animation.frames[currentFrame];
+            bool overlap = spriteOverlapCheck(
+                bulletSprite, game.bullets[bi].x, game.bullets[bi].y,
+                alienSprite, alien.x, alien.y
+            );
+
+            if ( overlap )
+            {
+                game.aliens[ai].type = ALIEN_DEAD;
+                game.aliens[ai].x -= (alienDeathSprite.width - alienSprite.width)/2;
+                game.bullets[bi] = game.bullets[game.numBullets - 1];
+                --game.numBullets;
+                continue;
+            }
+        }
+            ++bi;
+        }
+
+        // update player position
+        playerMoveDir = 2 * moveDir;
+        if ( playerMoveDir != 0 ) 
+        {
+            if (game.player.x + playerSprite.width + playerMoveDir >= game.width)
+            {
+                game.player.x = game.width - playerSprite.width - playerMoveDir;
+            }
+            else if ((int)game.player.x + playerMoveDir <= 0) 
+            {
+                game.player.x = 0;
+            }
+            else game.player.x += playerMoveDir;
+        }
+        
+        // the player firing 
+        if ( firePressed && game.numBullets < GAME_MAX_BULLETS )
+        {
+            game.bullets[game.numBullets].x = game.player.x + playerSprite.width / 2;
+            game.bullets[game.numBullets].y = game.player.y + playerSprite.height;
+            game.bullets[game.numBullets].dir = 2;
+            ++game.numBullets;
+        }
+        firePressed = false;
+
+        
+        
         glfwSwapInterval(1);
         glfwPollEvents();
     }
@@ -335,6 +558,25 @@ int main()
     // exit properly (clean up)
     glfwDestroyWindow(window);
     glfwTerminate();
+
+    glDeleteVertexArrays(1, &fullscreenTriangleVAO);
+
+    for(size_t i = 0; i < 6; ++i)
+    {
+        delete[] alienSprites[i].data;
+    }
+
+    delete[] alienDeathSprite.data;
+
+    for(size_t i = 0; i < 3; ++i)
+    {
+        delete[] alienAnimation[i].frames;
+    }
+    delete[] buffer.data;
+    delete[] game.aliens;
+    delete[] deathCounters;
+
+    return 0;
 
 } 
 
@@ -401,4 +643,45 @@ void bufferDrawSprite(Buffer* buffer, const Sprite& sprite, size_t x, size_t y, 
             }
         }
     }
+}
+
+void keyCallback(GLFWwindow* window, int key, int scancode, int action, int mods)
+{
+    switch(key)
+    {
+        case GLFW_KEY_ESCAPE :
+            if ( action == GLFW_PRESS ) gameRunning = false;
+            break;
+        
+        case GLFW_KEY_RIGHT :
+            if ( action == GLFW_PRESS ) moveDir += 1;
+            else if ( action == GLFW_RELEASE ) moveDir -= 1;
+            break;
+
+        case GLFW_KEY_LEFT :
+            if ( action == GLFW_PRESS ) moveDir -= 1;
+            else if ( action == GLFW_RELEASE ) moveDir += 1;
+            break;
+
+        case GLFW_KEY_SPACE :
+            if ( action == GLFW_RELEASE ) firePressed = true;
+            break;
+
+        default :
+            break;
+    }
+}
+
+bool spriteOverlapCheck(
+    const Sprite& sp_a, size_t x_a, size_t y_a,
+    const Sprite& sp_b, size_t x_b, size_t y_b
+)
+{
+    if ( x_a < x_b + sp_b.width && x_a + sp_a.width > x_b &&
+         y_a < y_b + sp_b.height && y_a + sp_a.height > y_b)
+         {
+            return true;
+         }
+
+         return false;
 }
