@@ -1,24 +1,9 @@
-# Space Invaders C++ (From Scratch)
+# Space Invaders C++
 
-A lightweight, high-performance **Space Invaders** clone written in C++ using **OpenGL 3.3** and **GLFW**. This project features custom sprite rendering, frame-based animation, and a software-defined graphics buffer.
-
-![Game Gameplay](screenshot.png)
-
-## 🚀 Features
-* **Custom Software Renderer:** Draws pixels directly to a buffer before uploading to the GPU via textures.
-* **Pixel-Perfect Sprites:** Hand-coded bitmap sprites for Aliens (Types A, B, and C), the Player, and UI text.
-* **Sprite Animation:** Multi-frame animations for aliens with adjustable timing.
-* **Collision System:** A specialized AABB (Axis-Aligned Bounding Box) overlap check for bullet detection.
-* **Modern OpenGL Pipeline:** Uses GLSL shaders for noperspective texture mapping.
-
-## 🛠️ Tech Stack
-* **Language:** C++
-* **Graphics API:** OpenGL 3.3 (Core Profile)
-* **Libraries:** * `GLFW` (Window management & Input)
-    * `GLEW` (OpenGL Function Loading)
-* **Build System:** CMake / Make
+A lightweight Space Invaders clone written in C++ using OpenGL 3.3.
 
 ## 🎮 Controls
+
 | Key | Action |
 | :--- | :--- |
 | **Left Arrow** | Move Player Left |
@@ -26,14 +11,12 @@ A lightweight, high-performance **Space Invaders** clone written in C++ using **
 | **Spacebar** | Fire Bullet |
 | **ESC** | Exit Game |
 
-## 🏗️ Building and Running
+## 🛠️ Build Instructions
 
-### Prerequisites
-Ensure you have a C++ compiler (GCC/MinGW), CMake, and the GLFW/GLEW libraries installed.
+1. **Navigate to build folder:** `cd build`
+2. **Compile:** `cmake .. && make`
+3. **Run:** `./SpaceInvaders`
 
-### Compilation
-```bash
-mkdir build && cd build
-cmake ..
-make
-./SpaceInvaders
+## 📝 Technical Fixes
+* **Compiler Error:** Resolved `expand_expr_real_2` ICE by moving sprite data to the static segment.
+* **Alignment:** Implemented container-based centering for variable-width alien sprites.
